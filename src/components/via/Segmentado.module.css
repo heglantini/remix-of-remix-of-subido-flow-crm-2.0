@@ -1,0 +1,117 @@
+/* Escolha única à vista (as abas segmentadas do DS SUBIDO). O grupo é um trilho cinza
+   100 em pílula; a opção escolhida fica num fundo branco que desliza até ela. O grupo tem
+   a altura de um controle, alinhado com os botões e filtros ao lado. */
+
+.grupo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--via-r-pilula);
+  background: var(--via-gray-100);
+}
+
+.trilho {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--t-w);
+  border-radius: var(--via-r-pilula);
+  background: var(--via-branco);
+  box-shadow: 0 1px 2px var(--via-navy-10);
+  transform: translateX(var(--t-x));
+  pointer-events: none;
+}
+
+/* Assenta com uma sobra mínima: num salto longo, nada passa da última opção. */
+.trilho[data-pronto] {
+  transition:
+    transform 420ms var(--via-ease-assentar),
+    width var(--via-t-revelar) var(--via-ease-snap);
+}
+
+.opcao {
+  position: relative;
+  z-index: 1;
+  min-height: calc(var(--via-controle) - 6px);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--via-r-pilula);
+  background: transparent;
+  color: var(--via-text-muted);
+  font-size: var(--via-fs-apoio);
+  /* O peso não muda com a escolha: as vizinhas não andam e o fundo não perde a medida. */
+  font-weight: var(--via-peso-medio);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--via-tr-estado);
+}
+
+.opcao:hover {
+  color: var(--via-text-primary);
+}
+
+.opcao[aria-checked='true'] {
+  color: var(--via-tinta);
+}
+
+.total {
+  margin-left: 6px;
+  color: var(--via-tinta-3);
+  font-weight: var(--via-peso-medio);
+  font-variant-numeric: tabular-nums;
+}
+
+/* O anel por dentro: o grupo rola no celular e cortaria um anel de fora. */
+.opcao:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--via-anel-dentro);
+}
+
+/* No celular (até o `sm` do Tailwind), o grupo ocupa a linha e as opções dividem o
+   espaço; se não couberem, o grupo rola de lado (o fundo escolhido rola junto). */
+@media (max-width: 639px) {
+  .grupo {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .grupo::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Há mais opções fora da vista: o lado delas esmaece (as marcas vêm da medida e da
+     rolagem, no Segmentado.tsx). No fim da rolagem, a marca sai e o esmaecido some. */
+  .grupo[data-mais-depois] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+
+  .grupo[data-mais-antes] {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+  }
+
+  .grupo[data-mais-antes][data-mais-depois] {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
+
+  /* No toque, cada opção tem 40 px de altura. */
+  .opcao {
+    flex: 1 0 auto;
+    min-height: 40px;
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trilho[data-pronto] {
+    transition: none;
+  }
+}

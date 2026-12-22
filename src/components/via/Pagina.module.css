@@ -1,0 +1,39 @@
+/* O container do DS SUBIDO (02-moldura §2): a tela fica numa coluna de 1152 px
+   (max-w-6xl) centrada no canvas. As telas de leitura e de lista estreitam dentro
+   dela, presas à mesma borda esquerda: o título não muda de lugar entre uma tela
+   larga e uma estreita. */
+.pagina {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--via-gap-pagina);
+  width: min(100%, var(--via-conteudo-max));
+  min-width: 0;
+  margin-inline: auto;
+}
+
+/* Estreitas: a borda esquerda é a do container de 1152 (metade da sobra do canvas). */
+.pagina[data-largura='leitura'],
+.pagina[data-largura='lista'] {
+  margin-right: auto;
+  margin-left: max(0px, (100% - var(--via-conteudo-max)) / 2);
+}
+
+.pagina[data-largura='leitura'] {
+  width: min(100%, var(--via-leitura-max));
+}
+
+.pagina[data-largura='lista'] {
+  width: min(100%, var(--via-lista-max));
+}
+
+/* Telas de trabalho que pedem mais largura que o container (Agenda e E-mail: a grade
+   da semana, a lista com a mensagem ao lado). */
+.pagina[data-largura='larga'] {
+  width: min(100%, var(--via-conteudo-largo));
+}
+
+/* Largura ampla: o quadro do funil e as conversas usam a largura toda. */
+.pagina[data-largura='ampla'] {
+  width: min(100%, var(--via-conteudo-amplo));
+}

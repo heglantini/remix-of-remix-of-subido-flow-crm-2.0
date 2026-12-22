@@ -1,0 +1,259 @@
+/* =============================================================================
+   O símbolo da assistente na marca SUBIDO AI: o AI da logo, no azul da marca, dentro
+   de um quadrado arredondado navy (raio de 30% do lado; nunca um círculo).
+
+   O quadrado é a raiz (`.simbolo`, com `data-estado`) e tem o `background`. Os cinco
+   desenhos (olho fechado, o AI, o traço do carregando, check, três pontos) ficam
+   sempre no SVG; o estado só decide qual aparece. A troca cruza opacidade e escala (0,28 s) e
+   a cor do quadrado muda em 0,5 s, então basta mudar a prop. Os keyframes moram aqui
+   (o CSS Modules escopa o nome usado em `animation`; um keyframe global não seria
+   achado).
+
+   Sem `transform` na raiz: o voo (VooSimbolo) centra o viajante com a propriedade
+   `translate`, e o pulso do check anima `scale`. Uma não apaga a outra.
+   ============================================================================= */
+
+.simbolo {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 30%;
+  background: var(--via-tinta);
+  /* O azul da marca SUBIDO AI sobre o navy (o mesmo do AI na logo negativa). */
+  --simbolo-cor: var(--subido-blue-light, #5b93ff);
+  transition:
+    background-color 0.5s var(--via-ease-out),
+    border-radius 0.28s var(--via-ease-out),
+    opacity 0.3s var(--via-ease-out);
+}
+
+.marca {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Cada desenho: escondido e um pouco menor; o estado acende o dele. */
+.olho,
+.ai,
+.corre,
+.check,
+.pontos {
+  opacity: 0;
+  scale: 0.82;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition:
+    opacity 0.28s var(--via-ease-out),
+    scale 0.28s var(--via-ease-out),
+    stroke-opacity 0.28s var(--via-ease-out),
+    fill-opacity 0.28s var(--via-ease-out);
+}
+
+.olho {
+  stroke: var(--via-simbolo-sono);
+}
+
+.corre,
+.check {
+  stroke: var(--simbolo-cor);
+}
+
+.pontos {
+  fill: var(--simbolo-cor);
+  stroke: none;
+}
+
+/* O AI da logo: cheio, sem traço. */
+.ai {
+  fill: var(--simbolo-cor);
+  stroke: none;
+}
+
+/* O traço que escreve o AI (carregando): grosso, pelo meio das peças e recortado pela
+   forma delas. Parado, ele cobre o AI inteiro. O vão de 101 evita o pingo da ponta
+   redonda enquanto ele está todo escondido. */
+.desenho {
+  stroke-dasharray: 100 101;
+  stroke-dashoffset: 0;
+}
+
+/* O check se desenha (100 → 0). O vão de 101 evita o pingo da ponta redonda no fim do
+   caminho enquanto ele está todo escondido. Ao sair, ele apaga e só depois volta ao
+   começo do desenho. */
+.check {
+  stroke-dasharray: 100 101;
+  stroke-dashoffset: 100;
+  transition:
+    opacity 0.2s var(--via-ease-out),
+    scale 0.28s var(--via-ease-out),
+    stroke-dashoffset 0s linear 0.28s;
+}
+
+.pontos circle {
+  transform-box: view-box;
+}
+
+/* ---------- dormindo: cinza, de olho fechado ---------- */
+
+.simbolo[data-estado='dormindo'] {
+  background: var(--via-linha-forte);
+}
+
+.simbolo[data-estado='dormindo'] .olho {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ---------- acordada: o AI aceso, no azul da marca ---------- */
+
+.simbolo[data-estado='acordada'] .ai {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ---------- carregando: o AI vira trilho (22%) e um traço o escreve por cima ----------
+   O traço escreve o AI em laço de 2,2 s: começa com o AI inteiro aceso, apaga (0,4 s),
+   se escreve de novo, a diagonal, a perna e a barra (1,3 s), e fica pronto (0,5 s).
+   Quem chega do AI aceso (o acordada) não vê salto. */
+
+.simbolo[data-estado='carregando'] .ai {
+  opacity: 1;
+  scale: 1;
+  fill-opacity: 0.22;
+}
+
+.simbolo[data-estado='carregando'] .corre {
+  opacity: 1;
+  scale: 1;
+}
+
+.simbolo[data-estado='carregando'] .desenho {
+  animation: desenha 2.2s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+}
+
+/* Saindo do carregando para o check, o dormindo ou a fala, o traço congela onde estava e
+   apaga junto com o AI (sem o laço parado, ele voltaria ao AI inteiro e piscaria antes do
+   check). De volta ao carregando, ele segue de onde parou. Para o acordada, sem o laço, ele
+   completa o AI. */
+.simbolo[data-estado='check'] .desenho,
+.simbolo[data-estado='dormindo'] .desenho,
+.simbolo[data-estado='fala'] .desenho {
+  animation: desenha 2.2s cubic-bezier(0.45, 0.05, 0.35, 1) infinite paused;
+}
+
+/* No acordada, o traço do AI (apagado) fica do tamanho do AI: a troca com o carregando é
+   só de opacidade, sem um segundo AI crescendo ou encolhendo por cima do primeiro. */
+.simbolo[data-estado='acordada'] .corre {
+  scale: 1;
+}
+
+/* ---------- check: o desenho some enquanto o check se desenha, com um pulso curto ---------- */
+
+.simbolo[data-estado='check'] {
+  animation: pulso 0.45s var(--via-ease-out) 0.1s;
+}
+
+.simbolo[data-estado='check'] .check {
+  opacity: 1;
+  scale: 1;
+  stroke-dashoffset: 0;
+  transition:
+    opacity 0.12s var(--via-ease-out),
+    scale 0.28s var(--via-ease-out),
+    stroke-dashoffset 0.45s var(--via-ease-out) 0.08s;
+}
+
+/* ---------- fala: três pontos; digitando, eles pulam em onda ---------- */
+
+.simbolo[data-estado='fala'] .pontos {
+  opacity: 1;
+  scale: 1;
+}
+
+.simbolo[data-estado='fala'][data-digitando] .pontos circle {
+  animation: pula 1.1s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
+}
+
+.simbolo[data-estado='fala'][data-digitando] .pontos circle:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.simbolo[data-estado='fala'][data-digitando] .pontos circle:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+/* ---------- keyframes ---------- */
+
+/* Aceso → apaga → volta ao começo, ainda apagado (sem nada desenhado, reacender não
+   aparece) → se escreve → fica pronto. */
+@keyframes desenha {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  18% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  18.5% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  19% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  78%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes pulso {
+  0%,
+  100% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.07;
+  }
+}
+
+@keyframes pula {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 0 -7px;
+  }
+}
+
+/* Movimento reduzido: a troca de estado é na hora e nada fica em laço. O carregando
+   mostra o AI inteiro, sem o trilho apagado nem o traço que escreve; digitando, os
+   pontos ficam parados. */
+@media (prefers-reduced-motion: reduce) {
+  .simbolo,
+  .simbolo * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .simbolo[data-estado='carregando'] .ai {
+    fill-opacity: 1;
+  }
+
+  .simbolo[data-estado='carregando'] .corre {
+    opacity: 0;
+  }
+}

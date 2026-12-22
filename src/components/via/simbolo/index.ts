@@ -1,0 +1,27 @@
+export {
+  Simbolo,
+  AiDaMarca,
+  ESTADOS_SIMBOLO,
+  ROTULOS_SIMBOLO,
+  ROTULO_DIGITANDO,
+  PECAS_AI,
+  LUGAR_AI,
+  type EstadoSimbolo,
+  type PropsSimbolo,
+} from "./Simbolo";
+export {
+  VooSimboloProvider,
+  useVooSimbolo,
+  medirSimbolo,
+  esperarElemento,
+  esperarRolagemParar,
+  rolarAteEMedir,
+  movimentoReduzido,
+  DURACAO_VOO_MS,
+  DURACAO_VOO_LONGO_MS,
+  type PontoSimbolo,
+  type ControleVoo,
+  type LegendaVoo,
+  type OpcoesVoo,
+  type OpcoesPouso,
+} from "./VooSimbolo";

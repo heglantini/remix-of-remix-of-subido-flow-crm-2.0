@@ -1,0 +1,361 @@
+/* =============================================================================
+   As etapas do onboarding, dentro do painel da moldura (MolduraOnboarding):
+   abaixo de 1024 px, números em linha numa faixa compacta no fluxo da página;
+   no desktop, a lista vertical (círculo, nome e o fio de progresso entre os
+   passos) no painel navy, com "Passo N de 7" e a barra do quanto está pronto.
+   As cores vêm dos tokens de texto e borda, que o painel navy inverte: o passo
+   feito é o disco cheio com o check (navy na faixa clara, claro no navy), o
+   atual tem o anel de 2 px com o número, o futuro a borda suave.
+
+   --via-barra-etapas: o espaço que a faixa ocupa acima do conteúdo (as fases
+   descontam da altura da tela). No desktop é 0: o painel fica ao lado.
+   ============================================================================= */
+
+:global(html:has(#setup-barra)) {
+  --via-barra-etapas: 8rem;
+}
+
+/* com o andamento da importação, a faixa ganha uma linha embaixo */
+:global(html:has(#setup-barra[data-importando])) {
+  --via-barra-etapas: 9.25rem;
+}
+
+@media (min-width: 1024px) {
+  :global(html:has(#setup-barra)),
+  :global(html:has(#setup-barra[data-importando])) {
+    --via-barra-etapas: 0px;
+  }
+}
+
+/* O painel nunca fica preso no topo (ao lado no desktop, no fluxo na faixa): a rolagem
+   até um elemento não desconta nada. O seletor é mais forte que o do jornada.css, que
+   desconta a altura de quando as etapas eram uma barra presa. */
+:global(html:has(aside#setup-barra:not([data-recolhe]))) {
+  scroll-padding-top: 0;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- os passos (faixa compacta: números em linha) ---------- */
+
+.passos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lista {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada passo fica com a sua fatia da largura: no clicável, a fatia inteira é a área de
+   toque (cerca de 49 px em 375), sem passar para a do vizinho. */
+.lista > li {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* o fio até o passo seguinte, de borda a borda dos círculos; cheio até onde a pessoa chegou */
+.lista > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 18px);
+  right: calc(18px - 50%);
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: var(--via-border);
+  pointer-events: none;
+  transition: background-color var(--via-t-revelar) var(--via-ease-out);
+}
+
+.lista > li[data-trilho='cheio']::after {
+  background: var(--via-text-primary);
+}
+
+.passo {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--via-text-muted);
+  transition:
+    color var(--via-t-estado) var(--via-ease-out),
+    background-color var(--via-t-estado) var(--via-ease-out);
+}
+
+/* o passo feito ou onde a pessoa parou é um botão: o mesmo desenho, sem a cara de botão */
+button.passo {
+  margin: 0;
+  border: 0;
+  border-radius: var(--via-r-mini);
+  background: transparent;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+button.passo:hover {
+  background: var(--via-navy-06);
+}
+
+button.passo:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--via-anel);
+}
+
+.num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--via-border);
+  color: var(--via-text-soft);
+  font-family: var(--via-fonte-mono);
+  font-size: var(--via-fs-meta);
+  font-weight: var(--via-peso-forte);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--via-t-revelar) var(--via-ease-out),
+    box-shadow var(--via-t-revelar) var(--via-ease-out),
+    color var(--via-t-revelar) var(--via-ease-out);
+}
+
+.check {
+  display: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* o nome é do painel largo; na faixa, o leitor de tela ouve o texto inteiro do passo */
+.rotulo {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--via-fs-apoio);
+  font-weight: var(--via-peso-medio);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* futuro (o padrão acima): borda suave, número quieto */
+
+/* feito: disco cheio com o check (navy na faixa clara, claro no painel navy) */
+.passo[data-estado='feito'] {
+  color: var(--via-text-body);
+}
+
+.passo[data-estado='feito'] .num {
+  background: var(--via-text-primary);
+  box-shadow: none;
+  color: var(--via-text-inverse);
+}
+
+.passo[data-estado='feito'] .n {
+  display: none;
+}
+
+.passo[data-estado='feito'] .check {
+  display: block;
+}
+
+/* atual: anel de 2 px com o número */
+.passo[data-estado='atual'] {
+  color: var(--via-text-primary);
+}
+
+.passo[data-estado='atual'] .num {
+  box-shadow: inset 0 0 0 2px var(--via-text-primary);
+  color: var(--via-text-primary);
+}
+
+.passo[data-estado='atual'] .rotulo {
+  font-weight: var(--via-peso-forte);
+}
+
+/* parou: anel fino com o número forte (o anel de 2 px fica só no atual) */
+.passo[data-estado='parou'] {
+  color: var(--via-text-primary);
+}
+
+.passo[data-estado='parou'] .num {
+  box-shadow: inset 0 0 0 1.5px var(--via-text-muted);
+  color: var(--via-text-primary);
+}
+
+/* ---------- o andamento: "Passo N de 7" e o quanto está pronto ---------- */
+
+.andamento {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.contador,
+.pronto {
+  margin: 0;
+  font-size: var(--via-fs-meta);
+  font-weight: var(--via-peso-medio);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.contador {
+  color: var(--via-text-muted);
+}
+
+.pronto {
+  color: var(--via-text-primary);
+}
+
+/* na faixa, os passos já são a barra */
+.progresso {
+  display: none;
+}
+
+/* o andamento da importação desta aba, sob os passos */
+.importacao {
+  margin: 0;
+  overflow: hidden;
+  color: var(--via-text-body);
+  font-size: var(--via-fs-meta);
+  font-weight: var(--via-peso-medio);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Voltar" e "Continuar depois": botões discretos com o respiro curto, lado a lado */
+button.acao {
+  padding-inline: var(--via-space-3, 12px);
+  white-space: nowrap;
+}
+
+/* ---------- desktop: a lista vertical no painel navy ---------- */
+
+@media (min-width: 1024px) {
+  .passos {
+    flex: 1 0 auto;
+    gap: var(--via-space-6, 24px);
+  }
+
+  .lista {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lista > li {
+    flex: none;
+  }
+
+  /* o fio desce do círculo até o próximo (respiro de 10 + raio de 16, menos a metade do fio) */
+  .lista > li:not(:last-child)::after {
+    top: calc(50% + 20px);
+    bottom: -10px;
+    left: 25px;
+    right: auto;
+    width: 2px;
+    height: auto;
+    margin-top: 0;
+  }
+
+  .passo {
+    justify-content: flex-start;
+    padding: 6px 10px;
+  }
+
+  button.passo {
+    border-radius: var(--via-r-item);
+  }
+
+  .passo[data-estado='atual'] {
+    border-radius: var(--via-r-item);
+    background: var(--via-navy-06);
+  }
+
+  .num {
+    width: 32px;
+    height: 32px;
+  }
+
+  .rotulo {
+    display: block;
+  }
+
+  .andamento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 8px;
+    margin-top: auto;
+  }
+
+  /* a barra lê o token do valor: no painel navy, o valor é a tinta clara, não o ciano */
+  .progresso {
+    --via-ciano: var(--via-text-primary);
+    display: block;
+    grid-column: 1 / -1;
+  }
+
+  .importacao {
+    white-space: normal;
+  }
+}
+
+/* No celular, o "Voltar" fica só com a seta (44 px), ao lado de "Continuar depois": com o
+   nome, a marca encolhia até ficar ilegível. O nome continua no botão para o leitor de tela. */
+@media (max-width: 599px) {
+  button.voltar {
+    min-width: 44px;
+    padding-inline: 13px;
+  }
+
+  .voltar [data-rotulo] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passo,
+  .num,
+  .lista > li::after {
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
+}

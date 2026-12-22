@@ -1,0 +1,204 @@
+/* =============================================================================
+   A moldura do primeiro acesso (DS SUBIDO, 04-telas · 2. Onboarding): o painel
+   narrativo navy à esquerda e o conteúdo à direita, no canvas cinza 50 com 40 px
+   de respiro lateral. Não há barra de topo.
+   Abaixo de 1024 px o painel vira uma faixa compacta no fluxo da página: rola
+   junto com o conteúdo, não fica presa no topo.
+   --via-painel-onboarding: a largura do painel (não existe abaixo de 1024 px);
+   o preparo desconta da largura da tela.
+   ============================================================================= */
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--via-gray-50);
+  color: var(--via-tinta);
+  /* a página nunca rola de lado; `clip` não quebra o painel preso (sticky) */
+  overflow-x: clip;
+}
+
+.palco {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  background: var(--via-gray-50);
+}
+
+/* ---------- o painel na faixa compacta (celular e tablet) ---------- */
+
+.painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'marca acoes'
+    'corpo corpo';
+  align-items: center;
+  column-gap: var(--via-space-3, 12px);
+  min-width: 0;
+  padding: var(--via-space-2, 8px) var(--via-space-4, 16px);
+  animation: painel-entra 0.45s var(--via-ease-out) backwards;
+  transition:
+    transform 0.5s var(--via-ease-travessia),
+    opacity 0.35s var(--via-ease-out),
+    visibility 0s;
+}
+
+.marca {
+  grid-area: marca;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+}
+
+/* a narrativa é do painel largo; na faixa, a marca e as etapas bastam */
+.narrativa {
+  display: none;
+}
+
+.corpo {
+  grid-area: corpo;
+  min-width: 0;
+}
+
+.acoes {
+  grid-area: acoes;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--via-space-1, 4px);
+}
+
+/* O preparo puxa o fio: o painel sai de cena sem mexer no lugar do conteúdo (o
+   símbolo mede posições enquanto isso acontece). */
+.painel[data-recolhe] {
+  opacity: 0;
+  transform: translateY(-100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.5s var(--via-ease-travessia),
+    opacity 0.3s var(--via-ease-snap) 0.1s,
+    visibility 0s linear 0.5s;
+}
+
+@media (min-width: 600px) {
+  .painel {
+    padding-inline: var(--via-space-6, 24px);
+  }
+}
+
+/* ---------- desktop: o painel navy à esquerda, o conteúdo à direita ---------- */
+
+@media (min-width: 1024px) {
+  .pagina {
+    --via-painel-onboarding: 272px;
+    display: grid;
+    grid-template-columns: var(--via-painel-onboarding) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .palco {
+    align-self: stretch;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-inline: var(--via-space-10, 40px);
+  }
+
+  .painel {
+    /* Dentro do navy, os tokens de texto e borda se invertem: a marca, as etapas e os
+       botões discretos leem os mesmos tokens da faixa clara e ficam claros aqui. */
+    --via-text-primary: #f4f6fa;
+    --via-text-body: rgb(244 246 250 / 0.84);
+    --via-text-muted: rgb(244 246 250 / 0.7);
+    --via-text-soft: rgb(244 246 250 / 0.58);
+    --via-text-inverse: var(--via-navy);
+    --via-border: rgb(255 255 255 / 0.28);
+    --via-canvas: rgb(255 255 255 / 0.08);
+    --via-navy-06: rgb(255 255 255 / 0.08);
+    --subido-blue: var(--subido-blue-light, #5b93ff);
+
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--via-space-8, 32px);
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--via-space-8, 32px) var(--via-space-6, 24px) var(--via-space-6, 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: linear-gradient(165deg, var(--via-navy-deep) 0%, var(--via-navy) 55%, var(--via-blue) 130%);
+    color: var(--via-text-primary);
+    animation-name: painel-entra-lado;
+  }
+
+  .marca {
+    min-height: 0;
+  }
+
+  .narrativa {
+    display: block;
+  }
+
+  .titulo {
+    margin: 0;
+    color: var(--via-text-primary);
+    font-size: 1.125rem;
+    font-weight: var(--via-peso-medio, 500);
+    line-height: var(--via-lh-cartao, 1.3);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .descricao {
+    margin: var(--via-space-2, 8px) 0 0;
+    color: var(--via-text-muted);
+    font-size: var(--via-fs-apoio, 0.875rem);
+    line-height: 1.5;
+  }
+
+  .corpo {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+
+  /* As ações no pé, em texto: o rótulo dos botões discretos alinha com o texto do painel. */
+  .acoes {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-inline: calc(-1 * var(--via-space-3, 12px));
+  }
+
+  .painel[data-recolhe] {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes painel-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes painel-entra-lado {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
+}

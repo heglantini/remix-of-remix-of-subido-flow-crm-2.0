@@ -1,0 +1,86 @@
+/* O cabeçalho das telas internas no DS SUBIDO (02-moldura §4): eyebrow 11 px em caps,
+   título de 30 px · 500, a linha de contexto embaixo, as ações à direita alinhadas pela
+   base e a barra de filtros embaixo, tudo alinhado à esquerda do container. */
+
+.cabecalho {
+  display: grid;
+  gap: var(--via-esp-5);
+  min-width: 0;
+  /* 32 até o conteúdo: os 24 do gap da Pagina mais estes 8. */
+  margin-bottom: 8px;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--via-esp-3) var(--via-esp-4);
+  min-width: 0;
+}
+
+.titulos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* O grupo da tela no menu: 11 px · 500 · caps · 0.08em, tom muted. */
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--via-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Um h1 por tela: 30 px · 500 · -0.025em. A hierarquia vem do par eyebrow + título, nunca
+   do negrito. */
+.titulo {
+  margin: 0;
+  color: var(--via-text-primary);
+  font-size: 1.875rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.resumo {
+  margin: 4px 0 0;
+  color: var(--via-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.acoes {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--via-esp-2);
+  margin-left: auto;
+}
+
+.ferramentas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--via-esp-3);
+  min-width: 0;
+}
+
+/* No celular o contexto sai do cabeçalho e o título desce para 24: o título e as ações
+   cabem numa linha só. */
+@media (max-width: 639px) {
+  .titulo {
+    font-size: 1.5rem;
+  }
+
+  .resumo {
+    display: none;
+  }
+}

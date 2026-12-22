@@ -1,0 +1,274 @@
+/* =============================================================================
+   As telas de acesso no DS SUBIDO (login, criar conta, confirmar e-mail, senha
+   nova, aguardando aprovação). A moldura, o cabeçalho, as abas, os campos e o
+   botão vêm do kit (src/styles/ds/auth.css, classes lsf-*); aqui fica só o que
+   o Flow CRM tem a mais: erro no campo, mostrar a senha, a lista da senha, o
+   aviso, o giro do botão e o estado "feito".
+   ============================================================================= */
+
+.tela {
+  position: relative;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* O título recebe foco por código (Confira seu e-mail): sem o anel de controle. */
+.titulo:focus {
+  outline: none;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- campo ---------- */
+
+/* o ícone vem num span: sem a altura de linha, ele fica no meio da caixa */
+.campo :global(.lsf-icon) {
+  display: inline-flex;
+}
+
+.campo[data-invalido] :global(.lsf-control) input {
+  border-color: var(--via-coral);
+}
+
+.campo[data-invalido] :global(.lsf-control) input:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--via-coral) 18%, transparent);
+}
+
+.erro {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--via-coral-dark);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.erro svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Mostrar ou ocultar a senha: texto dentro da caixa, à direita. */
+.comAlternar :global(.lsf-control) input {
+  padding-right: 92px;
+}
+
+.alternar {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  min-height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--via-radius-pill);
+  background: transparent;
+  color: var(--via-text-muted);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: var(--via-fw-medium);
+  cursor: pointer;
+}
+
+.alternar:hover {
+  background: var(--via-navy-06);
+  color: var(--via-text-primary);
+}
+
+.alternar:focus-visible {
+  outline: none;
+  box-shadow: var(--via-shadow-focus);
+}
+
+/* ---------- a lista da senha ---------- */
+
+.regras {
+  margin: -8px 0 22px;
+}
+
+.regrasTitulo {
+  margin: 0 0 8px;
+  color: var(--via-text-muted);
+  font-size: 0.8125rem;
+}
+
+.regrasLista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--via-text-muted);
+  font-size: 0.8125rem;
+  transition: color var(--via-dur) var(--via-ease-snap);
+}
+
+.regraIcone {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--via-border);
+  color: transparent;
+  transition:
+    background-color var(--via-dur) var(--via-ease-snap),
+    box-shadow var(--via-dur) var(--via-ease-snap),
+    color var(--via-dur) var(--via-ease-snap);
+}
+
+.regra[data-ok] {
+  color: var(--via-text-primary);
+}
+
+.regra[data-ok] .regraIcone {
+  background: var(--via-navy);
+  box-shadow: none;
+  color: var(--via-white);
+}
+
+/* ---------- aviso (erro, sucesso, informação) ---------- */
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: var(--via-radius-md);
+  background: var(--via-navy-04);
+  color: var(--via-text-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.aviso[data-tom='erro'] {
+  background: color-mix(in srgb, var(--via-coral) 10%, transparent);
+  color: var(--via-coral-dark);
+}
+
+.avisoIcone {
+  display: inline-flex;
+  flex: none;
+  margin-top: 1px;
+  color: var(--via-text-primary);
+}
+
+.aviso[data-tom='erro'] .avisoIcone {
+  color: var(--via-coral-dark);
+}
+
+.avisoTexto {
+  flex: 1;
+  min-width: 0;
+}
+
+.avisoAcao {
+  flex: none;
+  align-self: center;
+}
+
+/* ---------- botão: giro e feito ---------- */
+
+.botao[aria-busy='true'],
+.botao[data-feito] {
+  cursor: progress;
+}
+
+.giro {
+  animation: giro 0.9s linear infinite;
+}
+
+@keyframes giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- abas: o pílula navy desliza quando a pessoa troca ---------- */
+
+.abas[data-deslizar][data-mode='register'] :global(.lsf-seg-thumb) {
+  animation: vai-direita var(--via-dur) var(--via-ease-snap) both;
+}
+
+.abas[data-deslizar][data-mode='login'] :global(.lsf-seg-thumb) {
+  animation: vai-esquerda var(--via-dur) var(--via-ease-snap) both;
+}
+
+@keyframes vai-direita {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vai-esquerda {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* ---------- link de texto e ações ---------- */
+
+/* "Esqueceu a senha?", "Reenviar o link", "Sair e entrar com outra conta" */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+}
+
+.link[aria-disabled='true'] {
+  color: var(--via-text-muted);
+  cursor: not-allowed;
+}
+
+.acoes {
+  display: flex;
+  flex-direction: column;
+}
+
+.rodape {
+  margin: 22px 0 0;
+  color: var(--via-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.rodape .link {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giro {
+    animation-duration: 2.4s;
+  }
+
+  .abas[data-deslizar] :global(.lsf-seg-thumb) {
+    animation: none;
+  }
+}
